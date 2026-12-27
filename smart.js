@@ -93,13 +93,15 @@
       return { cat, hist, avg: mean, wavg, trend, kind, why, suggested: roundUp(raw), current: C.budgetFor(state, cat, targetMk) };
     });
     const total = rows.reduce((a, r) => a + r.suggested, 0);
-    return { months, usedPace: usePace, rows, total };
+    return { months, usedPace: usePace, rows, total, mk: targetMk };
   }
 
   // The budgets object written into a month when smart budgets are followed.
   function budgetsFor(learned) {
     const b = { _smart: 1 };
-    learned.rows.forEach((r) => { if (r.suggested > 0) b[r.cat.id] = r.suggested; });
+    // A savings goal can hold categories down while it runs (goal.js).
+    const caps = root.App && root.App.goalCaps && learned.mk ? root.App.goalCaps(learned.mk) : {};
+    learned.rows.forEach((r) => { if (r.suggested > 0) b[r.cat.id] = caps[r.cat.id] ? Math.min(r.suggested, Number(caps[r.cat.id])) : r.suggested; });
     return b;
   }
   const isAuto = (md) => { const b = (md && md.budgets) || {}; return !Object.keys(b).length || !!b._smart; };
