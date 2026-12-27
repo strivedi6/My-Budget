@@ -36,11 +36,25 @@
     return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : App.dateLabel(new Date(t).toISOString().slice(0, 10), { day: 'numeric', month: 'short' });
   };
   const bankLine = (x) => [x.bank, x.last4 ? '••' + x.last4 : '', x.date ? App.dateLabel(x.date, { day: 'numeric', month: 'short' }) : ''].filter(Boolean).join(' · ');
-  const copy = async (v) => {
-    try { await navigator.clipboard.writeText(v); }
-    catch (e) { const t = document.createElement('textarea'); t.value = v; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (e2) {} t.remove(); }
-    App.toast('Copied'); App.haptic && App.haptic();
+  // Copy that works in an iPhone Home Screen app: the old-style copy runs first, inside the tap itself
+  // (iOS refuses a copy that happens after waiting), then the modern one; if both fail, show the text to copy by hand.
+  const copy = (v, label) => {
+    let ok = false;
+    try {
+      const t = document.createElement('textarea');
+      t.value = v; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+      document.body.appendChild(t); t.focus(); t.select(); t.setSelectionRange(0, v.length);
+      ok = document.execCommand('copy'); t.remove();
+    } catch (e) { }
+    const done = () => { App.toast((label || 'Copied') + ' ✓'); App.haptic && App.haptic(); };
+    if (ok) return done();
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(done, () => showToCopy(v));
+    else showToCopy(v);
   };
+  function showToCopy(v) {
+    App.sheet({ title: 'Copy this', body: '<p class="muted" style="margin:0 0 10px;font-size:14px">Touch and hold the text, then tap Copy.</p><textarea class="input mono" readonly rows="4" style="height:auto;padding:12px;border-radius:14px;width:100%;user-select:text;-webkit-user-select:text">' + h(v) + '</textarea>',
+      onMount(el) { const t = el.querySelector('textarea'); t.onfocus = () => t.setSelectionRange(0, v.length); } });
+  }
   const resolve = (x, status, extraOps) => Store.commit((extraOps || []).concat([{ op: 'put', t: 'sms', row: { id: x.id, status, preview: '' } }]));
 
   /* ---------- Summary card ---------- */
@@ -100,10 +114,12 @@
 
   App.settingsPages.sms = {
     render() {
-      if (!link && !linking && Store.token && Store.configured()) {
+      // Ask the database for the status every time this page is opened (and at most every 10 seconds while it is open).
+      if (!linking && Store.token && Store.configured() && (!link || Date.now() - (link._at || 0) > 10000)) {
         linking = true; linkErr = '';
-        Store.api('smsLink', {}).then((r) => { link = r; }).catch((e) => { linkErr = e.message || 'Could not reach the database'; })
-          .finally(() => { linking = false; if (App.ui.sub === 'sms' && !App._sheets.length) App.renderView(); });
+        Store.api('smsLink', {}).then((r) => { r._at = Date.now(); const changed = !link || link.seenAt !== r.seenAt || link.key !== r.key; link = r; if (!changed) linking = 'quiet'; })
+          .catch((e) => { linkErr = e.message || 'Could not reach the database'; })
+          .finally(() => { const quiet = linking === 'quiet'; linking = false; if (!quiet && App.ui.sub === 'sms' && !App._sheets.length) App.renderView(); });
       }
       const s = App.S(), list = items(), st = Store.state.smsStats || {}, mode = s.smsMode === 'auto' ? 'auto' : 'review';
       const working = link && link.seenAt;
@@ -113,7 +129,7 @@
           : '<section class="card"><div class="empty">' + icon('check', 34) + 'Nothing to check. Messages the app can’t read with confidence wait here.</div></section>');
       const status = '<div class="section-title">Status</div><div class="menu">' +
         '<div class="li"><span class="cat-ic sm" style="--c:var(' + (working ? '--green' : '--orange') + ')">' + icon(working ? 'check' : 'clock', 16) + '</span><span class="main-t"><div class="t1">' + (linkErr ? 'Can’t check right now' : working ? 'Working on ' + h(me) + '’s iPhone' : link ? 'Not set up yet' : 'Checking…') + '</div>' +
-          '<div class="t2">' + h(linkErr || (working ? 'Last message ' + ago(link.seenAt) + (link.lastResult ? ' · ' + link.lastResult : '') : 'Follow the steps, then send yourself a test')) + '</div></span></div>' +
+          '<div class="t2">' + h(linkErr || (working ? 'Last message ' + ago(link.seenAt) + (link.lastResult ? ' · ' + link.lastResult : '') : 'Follow the steps, then run the Shortcut once')) + '</div></span><button class="btn xs" data-sms-check>Check again</button></div>' +
         '<div class="li"><span class="cat-ic sm" style="--c:var(--blue)">' + icon('layers', 16) + '</span><span class="main-t"><div class="t1">Both of you</div><div class="t2">' + (st.added || 0) + ' added · ' + (st.ignored || 0) + ' ignored (codes, offers, declined) · last 90 days</div></span></div></div>' +
         '<div class="section-title">New messages</div><div class="menu"><div class="li" style="flex-wrap:wrap;gap:10px"><span class="main-t" style="min-width:180px"><div class="t1">How spends are added</div><div class="t2" style="white-space:normal">' +
           (mode === 'auto' ? 'Added straight away when the amount, shop, card and category are all clear. Anything else waits in Review.' : 'Every message waits in Review for one tap. Switch once you’ve seen a few read correctly.') + '</div></span>' +
@@ -151,6 +167,8 @@
     },
     mount(v) {
       v.querySelectorAll('[data-copy]').forEach((b) => (b.onclick = () => copy(b.dataset.copy)));
+      const ck = v.querySelector('[data-sms-check]');
+      if (ck) ck.onclick = async () => { ck.disabled = true; ck.textContent = 'Checking…'; if (link) link._at = 0; await Store.refresh(); App.renderView(); };
       v.querySelectorAll('#sms-mode [data-m]').forEach((b) => (b.onclick = () => { Store.commit({ op: 'put', t: 'settings', row: { key: 'smsMode', value: b.dataset.m } }); App.renderView(); }));
       const own = v.querySelector('#sms-own');
       own.onchange = () => {

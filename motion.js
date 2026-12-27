@@ -42,6 +42,8 @@
     if (!IOS) return;
     (root.matches && root.matches(HAPTIC) ? [root] : []).concat(Array.from(root.querySelectorAll ? root.querySelectorAll(HAPTIC) : [])).forEach((el) => {
       if (el.tagName === 'LABEL' || el.tagName === 'INPUT' || el.querySelector(':scope > [data-haptic]')) return;
+      // A row that only holds buttons or fields (Copy, a switch, an input) must not be covered: its own controls get the tap.
+      if (el.tagName !== 'BUTTON' && el.tagName !== 'A' && el.querySelector('button, a[href], input, select, textarea')) return;
       const lb = document.createElement('label');
       lb.setAttribute('data-haptic', ''); lb.setAttribute('aria-hidden', 'true');
       const sw = document.createElement('input'); sw.type = 'checkbox'; sw.setAttribute('switch', ''); sw.tabIndex = -1;
