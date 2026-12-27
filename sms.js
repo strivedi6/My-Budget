@@ -133,7 +133,7 @@
         '</ol></div>' +
         '<div class="section-title">2 · Run it for every bank SMS (on your iPhone)</div><div class="menu"><ol class="steps">' +
           step(1, 'Shortcuts › ' + k('Automation') + ' › ' + k('+') + ' › ' + k('Message') + '.') +
-          step(2, 'Tap ' + k('Message Contains') + ' and type ' + v('AED') + '. Optional: tap ' + k('Sender') + ' and pick ' + v('EmiratesNBD') + ', ' + v('HSBC') + ' or ' + v('ADCB') + ', one automation per bank.') +
+          step(2, 'Tap ' + k('Message Contains') + ' and type ' + v('AED') + '. Then tap ' + k('Sender') + ' and add your banks as they show in Messages: ' + v('EmiratesNBD') + ', ' + v('ADCBAlert') + ' and HSBC’s. Leave Sender empty to catch all.') +
           step(3, 'Choose ' + k('Run Immediately') + ' (turn ' + k('Notify When Run') + ' off if you like), tap ' + k('Next') + '.') +
           step(4, 'Pick ' + k('My Budget SMS') + '. The message goes to it as its input.') +
           step(5, 'Messages in another currency don’t contain “AED”: add a second automation with ' + v('USD') + ', or ' + v('Card') + ' if your bank always writes it.') +
