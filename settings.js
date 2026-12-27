@@ -15,7 +15,7 @@
   const PAGES = {};
   App.settingsPages = PAGES;   // planned.js adds its page here
   App.screens.settings = {
-    title: () => ({ '': 'Settings', profile: 'Profile & Income', month: 'Month Setup', categories: 'Categories', appearance: 'Appearance', security: 'Security', data: 'Backup & Data', sync: 'Sync', install: 'Install App', planned: 'Planned Payments' })[App.ui.sub] || 'Settings',
+    title: () => ({ '': 'Settings', profile: 'Profile & Income', month: 'Month Setup', categories: 'Categories', appearance: 'Appearance', security: 'Security', data: 'Backup & Data', sync: 'Sync', install: 'Install App', planned: 'Planned Payments', sms: 'Bank SMS' })[App.ui.sub] || 'Settings',
     month: () => App.ui.sub === 'month',
     back: () => (App.ui.sub ? '#/settings' : ''),
     render() { return (PAGES[App.ui.sub] || PAGES['']).render(); },
@@ -32,6 +32,7 @@
         '<div class="section-title">Money</div><div class="menu">' +
           li('#/settings/month', 'calendar', 'Month setup', h(Calc.monthShort(App.ui.month))) +
           li('#/settings/planned', 'clock', 'Planned payments', App.plannedBadge ? App.plannedBadge() : '') +
+          li('#/settings/sms', 'phone', 'Bank SMS', App.smsBadge ? App.smsBadge() : '') +
           li('#/settings/categories', 'tag', 'Categories', Store.state.categories.length) +
           btnLi('data-report', 'file', 'Monthly report', '') +
         '</div>' +

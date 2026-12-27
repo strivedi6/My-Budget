@@ -683,3 +683,25 @@ input.toggle:checked::after { transform: translateX(20px); }
   #toast { left: calc(50% + var(--side) / 2); }
 }
 @media (min-width: 1440px) { :root { --side: 288px; } }
+
+/* ---------- Bank SMS (sms.js) ---------- */
+.steps { list-style: none; margin: 0; padding: 6px 0; counter-reset: none; }
+.steps li { display: flex; gap: 12px; padding: 10px 0; font-size: 15px; line-height: 1.42; letter-spacing: -0.23px; color: var(--text); }
+.steps li + li { border-top: .5px solid var(--sep); }
+.steps li > div { flex: 1; min-width: 0; }
+.steps .sn { flex: 0 0 24px; height: 24px; border-radius: 50%; background: var(--fill-3); color: var(--text-2); font-size: 13px; font-weight: 650; display: grid; place-items: center; margin-top: 1px; }
+.kw { font-weight: 650; }
+.vtok { display: inline-block; padding: 0 7px; border-radius: 6px; background: color-mix(in srgb, var(--accent) 13%, transparent); color: var(--accent); font-weight: 600; font-size: 14px; line-height: 22px; }
+.mono { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 12.5px; letter-spacing: 0; }
+.sel { user-select: all; -webkit-user-select: all; }
+.li .t2.mono { white-space: normal; word-break: break-all; }
+.cmd { margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: var(--fill-4); color: var(--text); white-space: pre-wrap; word-break: break-all; line-height: 1.45; }
+.kv-tbl { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; align-items: center; margin-top: 8px; font-size: 14px; }
+.sms-row .main-t .sms-why { font-size: 13px; }
+.sms-bubble { background: var(--fill-4); border-radius: 18px 18px 18px 6px; padding: 12px 14px; font-size: 15px; line-height: 1.4; letter-spacing: -0.23px; white-space: pre-wrap; word-break: break-word; }
+.sms-meta { font-size: 13px; color: var(--text-2); margin: 8px 6px 0; }
+.sms-note { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; color: var(--warn); margin: 14px 2px 0; line-height: 1.35; }
+.sms-note .ic { flex: 0 0 auto; margin-top: 2px; }
+.sms-acts { display: grid; gap: 10px; margin-top: 18px; }
+.btn.block { width: 100%; justify-content: center; }
+.empty .ic { display: block; }

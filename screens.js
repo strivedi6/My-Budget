@@ -169,7 +169,8 @@
 
       // Planned payments due in the next 30 days sit beside the trend when there are any.
       const coming = key === Calc.currentMk() && App.comingUpCard ? App.comingUpCard() : '';
-      return '<div class="grid">' + hero + inc + (coming ? coming.replace('card c4', 'card c12 coming') : '') + budget + where + trend + rec + whoCard + '</div>';
+      const smsCard = App.smsReviewCard ? App.smsReviewCard() : '';
+      return '<div class="grid">' + hero + inc + (smsCard ? smsCard.replace('card c4', 'card c12 coming') : '') + (coming ? coming.replace('card c4', 'card c12 coming') : '') + budget + where + trend + rec + whoCard + '</div>';
     },
     mount(view) {
       const key = App.ui.month, m = App.calc(key);

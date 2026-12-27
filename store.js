@@ -28,7 +28,7 @@
   ];
 
   function emptyState() {
-    return { settings: { name1: 'Person 1', name2: 'Person 2', sal1: 0, sal2: 0 }, categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)), spends: [], months: {} };
+    return { settings: { name1: 'Person 1', name2: 'Person 2', sal1: 0, sal2: 0 }, categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)), spends: [], months: {}, sms: [], smsStats: {} };
   }
 
   function normalise(data) {
@@ -60,6 +60,9 @@
         accruals: m.accruals && typeof m.accruals === 'object' ? m.accruals : {}
       };
     });
+    // Bank SMS waiting in Review (sms.js), and counts for its setup page.
+    st.sms = (data.sms || []).filter((x) => x && x.id && (x.status === 'review' || x.status === 'money'));
+    st.smsStats = data.smsStats || {};
     return st;
   }
 
@@ -133,6 +136,12 @@
       if (op.t === 'settings') {
         if (op.op === 'put') st.settings[op.row.key] = op.row.value;
         else delete st.settings[op.id];
+        return;
+      }
+      if (op.t === 'sms') {
+        const list = st.sms || (st.sms = []), i = list.findIndex((x) => x.id === (op.op === 'put' ? op.row.id : op.id));
+        if (op.op === 'put') { const row = Object.assign({}, i >= 0 ? list[i] : {}, op.row); if (row.status === 'review' || row.status === 'money') { if (i >= 0) list[i] = row; else list.push(row); } else if (i >= 0) list.splice(i, 1); }
+        else if (i >= 0) list.splice(i, 1);
         return;
       }
       if (op.t === 'months') {
