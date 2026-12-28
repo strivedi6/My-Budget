@@ -36,6 +36,15 @@
   App.payer = (n) => (Number(n) === 2 ? App.first2() : App.first1());
   App.cat = (id) => Store.idx.cats[id];
   App.calc = (key) => Calc.calcMonth(Store.state, Store.idx, key);
+  // Categories you no longer pay (e.g. a course that finished): { id: last month paid }, Settings key "catStopped".
+  App.catStoppedAll = () => { try { return JSON.parse(App.S().catStopped || '{}') || {}; } catch (e) { return {}; } };
+  App.catStopped = (id) => App.catStoppedAll()[id] || '';
+  App.setCatStopped = (id, lastMk) => {
+    const all = App.catStoppedAll(); if ((all[id] || '') === (lastMk || '')) return;
+    if (lastMk) all[id] = lastMk; else delete all[id];
+    Store.commit({ op: 'put', t: 'settings', row: { key: 'catStopped', value: JSON.stringify(all) } });
+    App.smartAuto && App.smartAuto();
+  };
   App.css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
   App.uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   App.pct = (a, b) => (b > 0 ? a / b * 100 : 0);

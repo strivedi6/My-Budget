@@ -67,6 +67,8 @@
       const trend = oa > 0 && n >= 4 ? (ra - oa) / oa : 0;
       const regular = n > 0 && paid.length >= Math.max(1, Math.ceil(n * 0.6));
       let raw = 0, why = '', kind = '';
+      let stoppedAfter = ''; try { stoppedAfter = (JSON.parse(state.settings.catStopped || '{}') || {})[cat.id] || ''; } catch (e) { }
+      if (stoppedAfter && targetMk > stoppedAfter) return { cat, hist, avg: mean, wavg, trend, kind: 'stopped', why: 'Stopped · last paid ' + C.monthShort(stoppedAfter), suggested: 0, current: C.budgetFor(state, cat, targetMk) };
       const plans = C.plannedList(state).filter((p) => p.catId === cat.id);
       const monthEnd = targetMk + '-' + String(C.daysIn(targetMk)).padStart(2, '0');
       const dueHere = plans.reduce((acc, p) => acc.concat(C.occurrences(p, monthEnd).filter((d) => d.slice(0, 7) === targetMk).map((d) => ({ d, a: num(p.amount) }))), []);

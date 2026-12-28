@@ -204,11 +204,17 @@
         '<div class="field" id="c-owner-f"><span>Whose</span>' + seg('c-owner', [[0, 'Whoever paid'], [1, App.first1()], [2, App.first2()]], c.owner) + '</div>' +
         '<div class="field"><span>Group</span>' + seg('c-group', GROUPS.map((g) => [g[0], g[1]]), c.group) + '</div>' +
         '<div class="field"><span>Budget</span>' + seg('c-kind', [['budgeted', 'Monthly budget'], ['nonbudgeted', 'Not budgeted']], c.kind) + '</div>' +
-        '<label class="field" id="c-budget-f"><span>Monthly budget (' + h(App.cur) + ')</span><input class="input" id="c-budget" inputmode="decimal" value="' + h(c.budget || '') + '" placeholder="0"><small>Counted as planned spending in months with nothing logged in this category.</small></label>',
+        '<label class="field" id="c-budget-f"><span>Monthly budget (' + h(App.cur) + ')</span><input class="input" id="c-budget" inputmode="decimal" value="' + h(c.budget || '') + '" placeholder="0"><small>Counted as planned spending in months with nothing logged in this category.</small></label>' +
+        (isNew ? '' : '<div class="field"><span>Still paying this?</span>' + seg('c-stop', [['', 'Still paying'], ['1', 'Stopped']], App.catStopped(c.id) ? '1' : '') +
+          '<label id="c-stop-f" style="display:block;margin-top:10px"><small style="display:block;margin:0 0 6px;color:var(--text-2);font-size:13px">Last month you paid it. Smart budgets leave it out after that; past spends stay.</small><input class="input" type="month" id="c-stop-m" value="' + h(App.catStopped(c.id) || Calc.addMonths(Calc.currentMk(), -1)) + '"></label></div>'),
       foot: isNew ? '' : '<button class="btn danger" data-del>' + icon('trash', 18) + 'Delete category</button>', okAttr: 'data-save',
       onMount(el, api) {
         const segBind = (id, key, after) => el.querySelectorAll('#' + id + ' button').forEach((b) => (b.onclick = () => { c[key] = b.dataset.v; el.querySelectorAll('#' + id + ' button').forEach((x) => x.classList.toggle('on', x === b)); if (after) after(); }));
         const vis = () => { el.querySelector('#c-owner-f').style.display = c.type === 'personal' ? '' : 'none'; el.querySelector('#c-budget-f').style.display = c.kind === 'budgeted' ? '' : 'none'; };
+        let stop = App.catStopped(c.id) ? '1' : '';
+        const stopVis = () => { const f = el.querySelector('#c-stop-f'); if (f) f.style.display = stop ? '' : 'none'; };
+        el.querySelectorAll('#c-stop button').forEach((b) => (b.onclick = () => { stop = b.dataset.v; el.querySelectorAll('#c-stop button').forEach((x) => x.classList.toggle('on', x === b)); stopVis(); }));
+        stopVis();
         segBind('c-type', 'type', vis); segBind('c-owner', 'owner'); segBind('c-group', 'group'); segBind('c-kind', 'kind', vis); vis();
         // Icon picker opens in its own sheet, so the form stays short.
         el.querySelector('#c-icon-btn').onclick = () => App.sheet({
@@ -227,7 +233,9 @@
           c.name = el.querySelector('#c-name').value.trim();
           if (!c.name) { el.querySelector('#c-name').focus(); return; }
           c.budget = Calc.num(el.querySelector('#c-budget').value); c.owner = c.type === 'personal' ? Number(c.owner) : 0;
-          Store.commit({ op: 'put', t: 'categories', row: c }); api.close(); App.toast(isNew ? 'Category added' : 'Saved');
+          Store.commit({ op: 'put', t: 'categories', row: c });
+          if (!isNew) { const m = el.querySelector('#c-stop-m'); App.setCatStopped(c.id, stop && m && m.value ? m.value : ''); }
+          api.close(); App.toast(isNew ? 'Category added' : 'Saved');
         };
         const del = el.querySelector('[data-del]');
         if (del) del.onclick = () => {
