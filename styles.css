@@ -723,3 +723,8 @@ input.toggle:checked::after { transform: translateX(20px); }
 @media (max-width: 520px) { .goal-people { grid-template-columns: 1fr; } }
 .two > * { min-width: 0; }
 input.input[type="month"], input.input[type="date"] { min-width: 0; width: 100%; max-width: 100%; -webkit-appearance: none; appearance: none; }
+
+/* Face ID button on the lock screen (faceid.js) */
+.faceid-btn { align-self: center; display: inline-flex; align-items: center; gap: 8px; margin: 2px auto 0; padding: 8px 16px; border: 0; border-radius: 999px; background: var(--fill-3); color: var(--text); font: 600 15px/1 var(--font, -apple-system, system-ui); letter-spacing: -0.2px; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .2s, transform .2s; }
+.faceid-btn:active { transform: scale(.96); background: var(--fill-2); }
+.lock.checking .faceid-btn { opacity: 0; pointer-events: none; transition: opacity .3s; }

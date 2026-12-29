@@ -1,6 +1,6 @@
 /* Service worker: keeps a copy of the app on the device so it opens instantly and works offline.
  * Raise VERSION whenever you upload a new version (match appVersion in config.js). */
-const VERSION = '2.7.1';
+const VERSION = '2.8.0';
 const CACHE = 'mybudget-' + VERSION;
 const SHELL = [
   './',
@@ -17,6 +17,7 @@ const SHELL = [
   './planned.js',
   './sms.js',
   './goal.js',
+  './faceid.js',
   './motion.js',
   './manifest.webmanifest',
   './vendor/chart.umd.min.js',

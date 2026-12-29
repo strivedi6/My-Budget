@@ -408,6 +408,7 @@
       '<h1>' + h(title) + '</h1><p>' + sub + '</p>' +
       (notConfigured ? '<div class="notice warn" style="margin-top:20px"><b>One step left.</b> Paste your Apps Script <b>/exec</b> link into <b>config.js</b> (apiUrl), then upload the folder again. See SETUP-GUIDE.md, step 3.</div>' :
       '<div class="pin-stage"><div class="pin-dots" id="dots">' + [0, 1, 2, 3, 4, 5].map((i) => '<i style="--i:' + i + '"></i>').join('') + '</div></div><div class="pin-msg" id="pinmsg"></div>' +
+      (mode === 'unlock' && App.faceId && App.faceId.on() ? '<button class="faceid-btn" id="fidb">' + App.faceId.icon(20) + '<span>Use ' + App.faceId.name + '</span></button>' : '') +
       '<div class="keypad">' + [[1, ''], [2, 'ABC'], [3, 'DEF'], [4, 'GHI'], [5, 'JKL'], [6, 'MNO'], [7, 'PQRS'], [8, 'TUV'], [9, 'WXYZ']].map((n) => '<button data-n="' + n[0] + '">' + n[0] + '<small>' + (n[1] || '&nbsp;') + '</small></button>').join('') +
       '<button class="fn" data-fn="help">' + (mode === 'unlock' ? 'Sign out' : '') + '</button><button data-n="0">0<small>&nbsp;</small></button><button class="fn" data-fn="del" aria-label="Delete">Delete</button></div>') +
       '</div></div>';
@@ -621,6 +622,18 @@
         Store.signOut(); App.lockScreen('signin');
       }
     };
+    // Face ID: asked for straight away, and again with the button (iOS may want a tap first).
+    const fidb = app.querySelector('#fidb');
+    const faceUnlock = async () => {
+      if (busy || lockEl.classList.contains('checking') || getLO().until > Date.now()) return;
+      busy = true;
+      const ok = await App.faceId.verify();
+      if (!ok) { busy = false; say(''); return; }
+      lockEl.classList.add('checking'); ring.gather(); say('Authenticating user…');
+      await wait(700);
+      try { await enter(false); } finally { busy = false; }
+    };
+    if (fidb) { fidb.onclick = faceUnlock; setTimeout(faceUnlock, 350); }
     startWait();
     App._keyHandler = (e) => { if (!App.ui.locked || App._sheets.length) return; if (/^\d$/.test(e.key)) press(e.key); else if (e.key === 'Backspace') del(); };
   };
